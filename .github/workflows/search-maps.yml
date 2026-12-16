@@ -1,0 +1,33 @@
+name: Search maps (manual)
+
+# Searches ranked and loved osu! standard maps (most favourited first) and lists difficulties in a star range.
+# Prints to the run summary; saves nothing. Estimated time: under 1 minute.
+on:
+  workflow_dispatch:
+    inputs:
+      queries:
+        description: "Search terms, comma-separated (e.g. christmas, jingle)"
+        required: true
+      stars:
+        description: "Star range"
+        default: "4.3-5.8"
+
+permissions:
+  contents: read
+
+jobs:
+  search:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Search
+        env:
+          OSU_CLIENT_ID: ${{ secrets.OSU_CLIENT_ID }}
+          OSU_CLIENT_SECRET: ${{ secrets.OSU_CLIENT_SECRET }}
+          QUERIES: ${{ inputs.queries }}
+          STARS: ${{ inputs.stars }}
+        run: python scripts/search_maps.py
